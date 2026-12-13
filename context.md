@@ -18,7 +18,7 @@
 - `test/cli.test.ts` — Node test suite verifying CLI scaffolding across JS/TS, MongoDB/Neon/Supabase, auth/no-auth, rate-limit/no-rate-limit, and error cases.
 - `package.json` / `tsconfig.json` — Root CLI package metadata (`bin.apiroot -> dist/index.js`) and TypeScript config.
 - `template/` — Base MongoDB + Auth + RateLimit TypeScript backend template (`src/utils/app-error.ts`, `src/config/*`, `src/controllers/*`, `src/models/*`, `src/services/*`, `src/routes/*`, `src/middlewares/*`, `src/utils/*`, `src/constants/*`, `src/types/*`).
-- `landing/` — Vite + React 19 + Tailwind CSS v4 landing page (`public/{favicon.svg,favicon-32x32.png,apple-touch-icon.png,icon-192.png,icon-512.png,site.webmanifest,logo.svg,hero-bg.jpg,panel-demo.mp4}`, `src/App.jsx`, `src/page/HomeNew.jsx`, `src/utils/clipboard.js`, `src/Home/{Logo,Navbar,Home,StackStrip,HowItWorks,Testing,FAQ,Footer}.jsx`).
+- `landing/` — Vite + React 19 + Tailwind CSS v4 landing page (`public/{favicon.svg,favicon-32x32.png,apple-touch-icon.png,icon-192.png,icon-512.png,site.webmanifest,logo.svg,hero-bg.jpg,panel-demo.mp4}`, `src/App.jsx`, `src/page/HomeNew.jsx`, `src/utils/clipboard.js`, `src/Home/{Logo,Navbar,Home,StackStrip,HowItWorks,Testing,FAQ,Footer,ScrollToTop,PaperPlaneCursor}.jsx`).
 
 ## Architecture and Data Flow
 - Interactive CLI flow in `src/prompts.ts`:
@@ -48,6 +48,8 @@
 - **Generated JS Projects**: `npm run dev` (`nodemon src/server.js`), `npm start` (`node src/server.js`), `npm test` (`node test/test-server.js`)
 
 ## Recent Changes
+- Upgraded the paper plane cursor into a dynamic heading-tracked overlay (`landing/src/Home/PaperPlaneCursor.jsx`, wired into `HomeNew.jsx` + `.has-custom-cursor` in `index.css`): tracks pointer position around the `(0, 0)` nose tip via `requestAnimationFrame`, computes smoothed travel vector (`atan2(vy, vx)`) with shortest-angle interpolation so the plane points continuously in the direction of mouse movement, and tints cobalt `#1e68eb` on interactive elements (with touch/reduced-motion safety).
+- Added a minimal floating bottom-right scroll-to-top button (`landing/src/Home/ScrollToTop.jsx`, rendered in `landing/src/page/HomeNew.jsx`) that appears smoothly after scrolling `> 360px` and scrolls back to top.
 - Increased hero top padding in `landing/src/Home/Home.jsx` to `pt-36 sm:pt-40 md:pt-[clamp(9.5rem,16vh,13rem)]` (`mt-[clamp(2.5rem,5.5vh,5rem)]` above showcase panel) for clearer sky breathing room between the fixed header and hero headline.
 - Added scroll-scrubbed corner-convergence choreography to `landing/src/Home/Testing.jsx` (`overflow-x-clip` section, `gridRef` driving CSS `--merge` via `requestAnimationFrame` on scroll) so all 6 bento blocks fly in from distinct corners/edges (top-left, top-center, center-bottom, top-right, bottom-left, bottom-right) and lock cleanly into the grid as you scroll (reversing when scrolling back up, respecting `prefers-reduced-motion`).
 - Fixed cross-resolution/DPI scaling consistency between laptops (`1280px–1535px`) and `1080p` desktops: lowered handwritten hero annotation visibility from `2xl:flex` to `xl:flex` (`-left-36 2xl:-left-40` / `-right-36 2xl:-right-40`) with responsive showcase width (`xl:max-w-[860px] 2xl:max-w-[1080px]`), switched hero vertical rhythm (`pt-[clamp(6.5rem,11vh,10.5rem)]`, `mt-[clamp(2.75rem,6vh,5.5rem)]`) and sticky accordion height (`h-[clamp(360px,54vh,470px)]`, `lg:min-w-[660px] xl:min-w-[760px]`) to fluid `vh`/`clamp()` sizing.

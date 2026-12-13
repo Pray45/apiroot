@@ -5,6 +5,8 @@ import HowItWorks from '../Home/HowItWorks';
 import Testing from '../Home/Testing';
 import FAQ from '../Home/FAQ';
 import Footer from '../Home/Footer';
+import ScrollToTop from '../Home/ScrollToTop';
+import PaperPlaneCursor from '../Home/PaperPlaneCursor';
 
 const HomeNew = () => {
   return (
@@ -18,6 +20,8 @@ const HomeNew = () => {
         <FAQ />
       </main>
       <Footer />
+      <ScrollToTop />
+      <PaperPlaneCursor />
     </div>
   );
 };
