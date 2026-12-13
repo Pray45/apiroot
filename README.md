@@ -167,8 +167,8 @@ my-api/
 ## Developing `apiroot` Locally
 
 ```bash
-git clone https://github.com/Pray45/rtke.git
-cd rtke
+git clone https://github.com/Pray45/apiroot.git
+cd apiroot
 npm install
 npm run build
 npm test
