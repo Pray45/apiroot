@@ -1,0 +1,13 @@
+node_modules/
+src/
+test/
+tsconfig.json
+.git/
+.gitignore
+*.log
+.DS_Store
+.vscode/
+.idea/
+test-project/
+test-*/
+context.md

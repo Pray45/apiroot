@@ -1,0 +1,12 @@
+node_modules/
+package-lock.json
+dist/
+.DS_Store
+*.log
+.vscode/
+.idea/
+test-project/
+test-*/
+template/node_modules/
+template/package-lock.json
+template/dist/

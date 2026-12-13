@@ -1,0 +1,47 @@
+{
+  "name": "apiroot",
+  "version": "1.2.0",
+  "description": "CLI tool to scaffold a production-ready Node.js (JavaScript or TypeScript) backend with Express and MongoDB or PostgreSQL",
+  "main": "dist/index.js",
+  "bin": {
+    "apiroot": "dist/index.js"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build",
+    "test": "tsx --test test/cli.test.ts"
+  },
+  "keywords": [
+    "cli",
+    "backend",
+    "express",
+    "mongodb",
+    "typescript",
+    "scaffold",
+    "template",
+    "generator"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "files": [
+    "dist",
+    "template"
+  ],
+  "dependencies": {
+    "@inquirer/prompts": "^9.0.0",
+    "fs-extra": "^11.2.0",
+    "typescript": "^5.7.2"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2"
+  }
+}
