@@ -16,7 +16,7 @@
 - `src/templates/postgres-auth.ts` — Renders `src/db/schema.sql`, `src/models/user-model.ts`, `src/services/user-service.ts`, and `src/middlewares/auth.ts` for PostgreSQL + Auth.
 - `src/templates/docs-tests.ts` — Renders tailored `README.md` and `test/test-server.ts`.
 - `test/cli.test.ts` — Node test suite verifying CLI scaffolding across JS/TS, MongoDB/Neon/Supabase, auth/no-auth, rate-limit/no-rate-limit, and error cases.
-- `package.json` / `tsconfig.json` — Root CLI package metadata (`bin.apiroot -> dist/index.js`) and TypeScript config.
+- `package.json` / `.npmrc` / `tsconfig.json` — Root CLI package metadata (`@pray45/apiroot` v`1.3.0`, `publishConfig.registry` set to `https://npm.pkg.github.com`, `bin.apiroot -> dist/index.js`), GitHub Packages registry/token config, and TypeScript config.
 - `template/` — Base MongoDB + Auth + RateLimit TypeScript backend template (`src/utils/app-error.ts`, `src/config/*`, `src/controllers/*`, `src/models/*`, `src/services/*`, `src/routes/*`, `src/middlewares/*`, `src/utils/*`, `src/constants/*`, `src/types/*`).
 - `landing/` — Vite + React 19 + Tailwind CSS v4 landing page (`public/{favicon.svg,favicon-32x32.png,apple-touch-icon.png,icon-192.png,icon-512.png,site.webmanifest,logo.svg,hero-bg.jpg,panel-demo.mp4}`, `src/App.jsx`, `src/page/HomeNew.jsx`, `src/utils/clipboard.js`, `src/Home/{Logo,Navbar,Home,StackStrip,HowItWorks,Testing,FAQ,Footer,ScrollToTop,PaperPlaneCursor}.jsx`).
 
@@ -48,6 +48,7 @@
 - **Generated JS Projects**: `npm run dev` (`nodemon src/server.js`), `npm start` (`node src/server.js`), `npm test` (`node test/test-server.js`)
 
 ## Recent Changes
+- Audited and updated `README.md` against the codebase: documented `@pray45/apiroot` (`v1.3.0`) GitHub Packages / `.npmrc` setup alongside `npx apiroot`, project-name rules, complete generated scripts (`test:security`, `lint`, `format`), full `.env` configuration defaults, Express 5 middleware & validation details, generated file tree (`docs/DATABASE_SCALING.md`, `src/db/schema.sql`, `test/` helpers), and `landing/` local development scripts.
 - Upgraded the paper plane cursor into a dynamic heading-tracked overlay (`landing/src/Home/PaperPlaneCursor.jsx`, wired into `HomeNew.jsx` + `.has-custom-cursor` in `index.css`): tracks pointer position around the `(0, 0)` nose tip via `requestAnimationFrame`, computes smoothed travel vector (`atan2(vy, vx)`) with shortest-angle interpolation so the plane points continuously in the direction of mouse movement, and tints cobalt `#1e68eb` on interactive elements (with touch/reduced-motion safety).
 - Added a minimal floating bottom-right scroll-to-top button (`landing/src/Home/ScrollToTop.jsx`, rendered in `landing/src/page/HomeNew.jsx`) that appears smoothly after scrolling `> 360px` and scrolls back to top.
 - Increased hero top padding in `landing/src/Home/Home.jsx` to `pt-36 sm:pt-40 md:pt-[clamp(9.5rem,16vh,13rem)]` (`mt-[clamp(2.5rem,5.5vh,5rem)]` above showcase panel) for clearer sky breathing room between the fixed header and hero headline.
