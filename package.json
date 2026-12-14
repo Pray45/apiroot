@@ -1,6 +1,13 @@
 {
-  "name": "apiroot",
-  "version": "1.2.0",
+  "name": "@pray45/apiroot",
+  "version": "1.3.0",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Pray45/apiroot.git"
+  },
   "description": "CLI tool to scaffold a production-ready Node.js (JavaScript or TypeScript) backend with Express and MongoDB or PostgreSQL",
   "main": "dist/index.js",
   "bin": {
