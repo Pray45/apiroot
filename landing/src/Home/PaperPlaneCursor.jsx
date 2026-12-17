@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 const INTERACTIVE_SELECTOR =
   'a[href], button:not(:disabled), [role="button"], [role="switch"]:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), label, .cursor-pointer';
 
+const MIN_HEADING_STEP = 3.5;
+const HEADING_TRAIL = 5;
+const ROTATION_SPEED = 22;
+
 const PaperPlaneCursor = () => {
   const cursorRef = useRef(null);
-  const [visible, setVisible] = useState(false);
-  const [interactive, setInteractive] = useState(false);
+  const rotatorRef = useRef(null);
 
   useEffect(() => {
     const finePointer = window.matchMedia?.(
@@ -23,34 +26,86 @@ const PaperPlaneCursor = () => {
 
     let x = window.innerWidth * 0.5;
     let y = window.innerHeight * 0.5;
-    let prevX = x;
-    let prevY = y;
-    let vx = 0;
-    let vy = 0;
+    let anchorX = x;
+    let anchorY = y;
     let currentAngle = -135;
     let targetAngle = -135;
     let hasMoved = false;
+    let isVisible = false;
+    let isInteractive = false;
+    let needsScrollHitTest = false;
+    let lastHitEl = null;
+    let lastFrameTime = 0;
     let rafId = null;
 
-    const applyTransform = () => {
+    const setVisibleClass = (next) => {
+      if (isVisible === next) return;
+      isVisible = next;
+      cursorRef.current?.classList.toggle('is-visible', next);
+    };
+
+    const updateInteractiveFromEl = (targetEl) => {
+      if (!targetEl || targetEl === lastHitEl) return;
+      lastHitEl = targetEl;
+      const match = targetEl.closest(INTERACTIVE_SELECTOR);
+      const next = Boolean(match && !match.classList.contains('cursor-default'));
+      if (next !== isInteractive) {
+        isInteractive = next;
+        cursorRef.current?.classList.toggle('is-interactive', next);
+      }
+    };
+
+    const renderFrame = (now) => {
       rafId = null;
-      const el = cursorRef.current;
-      if (!el) return;
+      const cursorEl = cursorRef.current;
+      const rotatorEl = rotatorRef.current;
+      if (!cursorEl || !rotatorEl) return;
 
-      // Shortest-path angular interpolation to avoid 360-degree flips across +/-180.
+      const dt =
+        lastFrameTime > 0 ? Math.min((now - lastFrameTime) / 1000, 0.05) : 1 / 60;
+      lastFrameTime = now;
+
+      if (needsScrollHitTest && isVisible) {
+        needsScrollHitTest = false;
+        const under = document.elementFromPoint(x, y);
+        if (under) updateInteractiveFromEl(under);
+      }
+
+      // Shortest-path angular smoothing normalized by frame delta.
       const diff = ((targetAngle - currentAngle + 540) % 360) - 180;
-      currentAngle += diff * 0.28;
+      const alpha = 1 - Math.exp(-ROTATION_SPEED * dt);
 
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${currentAngle.toFixed(2)}deg)`;
+      if (Math.abs(diff) <= 0.06) {
+        currentAngle = targetAngle;
+      } else {
+        currentAngle += diff * alpha;
+      }
 
-      if (Math.abs(diff) > 0.35) {
-        rafId = window.requestAnimationFrame(applyTransform);
+      cursorEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      rotatorEl.style.transform = `rotate(${currentAngle.toFixed(2)}deg)`;
+
+      if (Math.abs(targetAngle - currentAngle) > 0.06) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        lastFrameTime = 0;
       }
     };
 
     const scheduleRender = () => {
       if (rafId === null) {
-        rafId = window.requestAnimationFrame(applyTransform);
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+    };
+
+    const syncHeading = (nextX, nextY) => {
+      const dx = nextX - anchorX;
+      const dy = nextY - anchorY;
+      const dist = Math.hypot(dx, dy);
+      if (dist >= MIN_HEADING_STEP) {
+        targetAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        const trail = Math.min(HEADING_TRAIL, dist);
+        anchorX = nextX - (dx / dist) * trail;
+        anchorY = nextY - (dy / dist) * trail;
       }
     };
 
@@ -62,108 +117,135 @@ const PaperPlaneCursor = () => {
 
       if (!hasMoved) {
         hasMoved = true;
-        prevX = x;
-        prevY = y;
-        if (cursorRef.current) {
-          cursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${currentAngle}deg)`;
+        anchorX = x;
+        anchorY = y;
+        if (cursorRef.current && rotatorRef.current) {
+          cursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+          rotatorRef.current.style.transform = `rotate(${currentAngle.toFixed(2)}deg)`;
         }
-        setVisible(true);
+        setVisibleClass(true);
       } else {
-        const dx = x - prevX;
-        const dy = y - prevY;
-        prevX = x;
-        prevY = y;
-
-        vx = vx * 0.55 + dx * 0.45;
-        vy = vy * 0.55 + dy * 0.45;
-
-        const speedSq = vx * vx + vy * vy;
-        if (speedSq > 2.2) {
-          targetAngle = (Math.atan2(vy, vx) * 180) / Math.PI;
-        }
+        syncHeading(x, y);
+        if (!isVisible) setVisibleClass(true);
       }
 
       const targetEl = e.target instanceof Element ? e.target : null;
-      const isClickable = Boolean(targetEl?.closest(INTERACTIVE_SELECTOR));
-      setInteractive((prev) => (prev === isClickable ? prev : isClickable));
+      if (targetEl) updateInteractiveFromEl(targetEl);
 
       scheduleRender();
     };
 
-    const onPointerLeave = () => {
-      setVisible(false);
+    const onPointerDown = (e) => {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      cursorRef.current?.classList.add('is-pressed');
     };
 
-    const onPointerEnter = (e) => {
-      if (e.pointerType && e.pointerType !== 'mouse') return;
-      if (hasMoved) setVisible(true);
+    const onPointerUp = () => {
+      cursorRef.current?.classList.remove('is-pressed');
+    };
+
+    const onMouseLeave = (e) => {
+      if (!e.relatedTarget) {
+        setVisibleClass(false);
+        cursorRef.current?.classList.remove('is-pressed');
+      }
+    };
+
+    const onMouseEnter = (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      anchorX = x;
+      anchorY = y;
+      hasMoved = true;
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      }
+      setVisibleClass(true);
+      const targetEl = e.target instanceof Element ? e.target : null;
+      if (targetEl) updateInteractiveFromEl(targetEl);
+      scheduleRender();
+    };
+
+    const onScroll = () => {
+      if (!isVisible) return;
+      needsScrollHitTest = true;
+      lastHitEl = null;
+      scheduleRender();
+    };
+
+    const onBlurOrHide = () => {
+      setVisibleClass(false);
+      cursorRef.current?.classList.remove('is-pressed');
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) onBlurOrHide();
     };
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    document.addEventListener('mouseleave', onPointerLeave);
-    document.addEventListener('mouseenter', onPointerEnter);
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerUp, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('blur', onBlurOrHide);
+    document.addEventListener('mouseleave', onMouseLeave);
+    document.addEventListener('mouseenter', onMouseEnter);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     return () => {
       root.classList.remove('has-custom-cursor');
       window.removeEventListener('pointermove', onPointerMove);
-      document.removeEventListener('mouseleave', onPointerLeave);
-      document.removeEventListener('mouseenter', onPointerEnter);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('blur', onBlurOrHide);
+      document.removeEventListener('mouseleave', onMouseLeave);
+      document.removeEventListener('mouseenter', onMouseEnter);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, []);
-
-  const strokeColor = interactive ? '#1e68eb' : '#1f1f1f';
-  const foldColor = interactive ? '#1e68eb' : '#d6d2ca';
-  const lowerWingColor = interactive ? '#eff6ff' : '#f4f2ee';
 
   return (
     <div
       ref={cursorRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed top-0 left-0 z-[9999] w-0 h-0 transition-opacity duration-150 ${
-        visible ? 'opacity-100' : 'opacity-0'
-      }`}
-      style={{ willChange: 'transform' }}
+      className="paper-plane-cursor"
     >
-      <svg
-        width="28"
-        height="24"
-        viewBox="-26 -12 28 24"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        style={{
-          position: 'absolute',
-          left: '-26px',
-          top: '-12px',
-          overflow: 'visible',
-          filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14))',
-          transform: interactive ? 'scale(1.06)' : 'scale(1)',
-          transformOrigin: '26px 12px',
-          transition: 'transform 150ms ease-out',
-        }}
-      >
-        <path
-          d="M 0 0 L -23 -9 L -16 -2 Z"
-          fill="#ffffff"
-          stroke={strokeColor}
-          strokeWidth="1.35"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M 0 0 L -16 -2 L -19 0 L -16 2 Z"
-          fill={foldColor}
-          stroke={strokeColor}
-          strokeWidth="1.35"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M 0 0 L -16 2 L -23 9 Z"
-          fill={lowerWingColor}
-          stroke={strokeColor}
-          strokeWidth="1.35"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <div ref={rotatorRef} className="paper-plane-rotator">
+        <svg
+          width="28"
+          height="24"
+          viewBox="-26 -12 28 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="paper-plane-svg"
+        >
+          <path
+            d="M 0 0 L -24 -10 L -20.2 0 L -24 10 Z"
+            fill="rgba(15, 23, 42, 0.08)"
+          />
+          <path
+            d="M 0 0 L -23 -9 L -16 -2 Z"
+            className="paper-plane-wing-top"
+            strokeWidth="1.35"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 0 0 L -16 -2 L -19 0 L -16 2 Z"
+            className="paper-plane-fold"
+            strokeWidth="1.35"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 0 0 L -16 2 L -23 9 Z"
+            className="paper-plane-wing-bottom"
+            strokeWidth="1.35"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
     </div>
   );
 };

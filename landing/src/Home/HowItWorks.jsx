@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { copyToClipboard } from '../utils/clipboard';
+import { SegmentedSlider, ToggleSwitch } from './StackControls';
+import MobileStackBuilder from './MobileStackBuilder';
 import {
   Check,
   Code2,
@@ -21,59 +23,59 @@ const accordionSteps = [
     description:
       'Answer guided prompts or pass flags—pick JavaScript or TypeScript without copying boilerplate.',
     visual: (
-      <div className="w-full h-full rounded-2xl bg-[#272522] border border-black/15 p-6 sm:p-7 flex flex-col justify-between text-white overflow-hidden">
-        <div className="flex items-center justify-between border-b border-white/10 pb-3.5 text-[12px] font-code text-gray-400">
+      <div className="w-full h-full rounded-2xl bg-[#272522] border border-black/15 p-4 sm:p-7 flex flex-col justify-between text-white overflow-hidden">
+        <div className="flex items-center justify-between border-b border-white/10 pb-3 text-[11px] sm:text-[12px] font-code text-gray-400">
           <div className="flex items-center gap-2">
-            <Terminal size={13} className="text-[#60a5fa]" />
+            <Terminal size={13} className="text-gray-300" />
             <span>npx apiroot my-api</span>
           </div>
           <span>src/prompts.ts</span>
         </div>
 
-        <div className="my-auto py-4 space-y-3 font-code text-[12.5px] sm:text-[13px]">
-          <div className="flex items-center justify-between gap-4">
+        <div className="my-auto py-3 sm:py-4 space-y-2.5 sm:space-y-3 font-code text-[11.5px] sm:text-[13px]">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <span className="text-gray-300">
-              <span className="text-[#60a5fa]">?</span> Select language
+              <span className="text-gray-200">?</span> Select language
             </span>
             <span className="text-white font-medium">
               &rsaquo; TypeScript <span className="text-gray-500 ml-2">JavaScript</span>
             </span>
           </div>
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <span className="text-gray-300">
-              <span className="text-[#60a5fa]">?</span> Select database
+              <span className="text-gray-200">?</span> Select database
             </span>
             <span className="text-white font-medium">
               &rsaquo; PostgreSQL <span className="text-gray-500 ml-2">MongoDB</span>
             </span>
           </div>
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <span className="text-gray-300">
-              <span className="text-[#60a5fa]">?</span> PostgreSQL provider
+              <span className="text-gray-200">?</span> PostgreSQL provider
             </span>
             <span className="text-white font-medium">
               &rsaquo; Neon <span className="text-gray-500 ml-2">Supabase</span>
             </span>
           </div>
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <span className="text-gray-300">
-              <span className="text-[#60a5fa]">?</span> Include JWT auth?
+              <span className="text-gray-200">?</span> Include JWT auth?
             </span>
             <span className="text-white font-medium">
               &rsaquo; Yes <span className="text-gray-500 ml-2">No</span>
             </span>
           </div>
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <span className="text-gray-300">
-              <span className="text-[#60a5fa]">?</span> Max requests (15m)
+              <span className="text-gray-200">?</span> Max requests (15m)
             </span>
-            <span className="text-[#93c5fd] font-medium">
+            <span className="text-white font-medium">
               10 auth / 300 general
             </span>
           </div>
         </div>
 
-        <div className="pt-3.5 border-t border-white/10 flex items-center justify-between text-[11.5px] font-code text-gray-400">
+        <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-[11.5px] font-code text-gray-400">
           <span>Interactive or --yes / flags</span>
           <span>Node &gt;= 18</span>
         </div>
@@ -87,10 +89,10 @@ const accordionSteps = [
     description:
       'Wire MongoDB (Mongoose) or PostgreSQL (Neon or Supabase) with optional JWT auth and rate limits.',
     visual: (
-      <div className="w-full h-full rounded-2xl bg-gradient-to-br from-[#eef3fa] via-white to-[#f7f5f1] border border-black/[0.07] p-6 sm:p-7 flex flex-col justify-between overflow-hidden">
+      <div className="w-full h-full rounded-2xl bg-gradient-to-br from-[#f4f2ee] via-white to-[#f7f5f1] border border-black/[0.07] p-4 sm:p-7 flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between text-[12px] font-code text-[#5e584f] pb-3.5 border-b border-black/[0.06]">
           <span className="inline-flex items-center gap-2 font-medium text-[#22201d]">
-            <Layers size={14} className="text-[#1e68eb]" />
+            <Layers size={14} className="text-gray-900" />
             <span>Express 5 Pipeline</span>
           </span>
           <span>/api/v1</span>
@@ -98,7 +100,7 @@ const accordionSteps = [
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-auto py-3">
           <div className="rounded-xl bg-white border border-black/[0.07] p-4 shadow-xs">
-            <div className="text-[11px] font-code uppercase tracking-wider text-[#1e68eb] mb-1.5">
+            <div className="text-[11px] font-code uppercase tracking-wider text-gray-900 mb-1.5">
               Database Layer
             </div>
             <div className="text-[14px] font-medium text-[#22201d] mb-1">
@@ -110,7 +112,7 @@ const accordionSteps = [
           </div>
 
           <div className="rounded-xl bg-white border border-black/[0.07] p-4 shadow-xs">
-            <div className="text-[11px] font-code uppercase tracking-wider text-[#1e68eb] mb-1.5">
+            <div className="text-[11px] font-code uppercase tracking-wider text-gray-900 mb-1.5">
               Auth &amp; Limits
             </div>
             <div className="text-[14px] font-medium text-[#22201d] mb-1">
@@ -141,10 +143,10 @@ const accordionSteps = [
     description:
       'Unused auth, database, and rate-limit files are stripped automatically before writing your backend.',
     visual: (
-      <div className="w-full h-full rounded-2xl bg-white border border-black/[0.07] p-6 sm:p-7 flex flex-col justify-between overflow-hidden">
+      <div className="w-full h-full rounded-2xl bg-white border border-black/[0.07] p-4 sm:p-7 flex flex-col justify-between overflow-hidden">
         <div className="flex items-center justify-between text-[12px] font-code text-[#5e584f] pb-3.5 border-b border-black/[0.06]">
           <span className="inline-flex items-center gap-2 font-medium text-[#22201d]">
-            <FolderTree size={14} className="text-[#1e68eb]" />
+            <FolderTree size={14} className="text-gray-900" />
             <span>my-api/</span>
           </span>
           <span>TS or ESM JS</span>
@@ -164,7 +166,7 @@ const accordionSteps = [
               className="rounded-lg bg-[#faf9f6] border border-black/[0.06] px-3 py-2.5 flex items-center justify-between gap-2"
             >
               <span className="inline-flex items-center gap-1.5 text-[#22201d] font-medium truncate">
-                <FileCode2 size={12} className="text-[#1e68eb] shrink-0" />
+                <FileCode2 size={12} className="text-gray-900 shrink-0" />
                 <span className="truncate">{file.path}</span>
               </span>
               <span className="text-[11px] text-[#6b665e] shrink-0 hidden xl:inline">
@@ -183,77 +185,16 @@ const accordionSteps = [
   },
 ];
 
-const SegmentedSlider = ({ options, value, onChange, disabled = false }) => {
-  const activeIndex = Math.max(
-    0,
-    options.findIndex((opt) => opt.value === value)
-  );
-
-  return (
+const BuilderCard = ({ delay, dim = false, children }) => (
+  <div className="reveal-up flex" style={{ '--reveal-delay': delay }}>
     <div
-      className="relative grid bg-[#edeae3] p-1 rounded-xl border border-black/[0.04]"
-      style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
-    >
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute top-1 bottom-1 left-1 rounded-lg transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          disabled
-            ? 'bg-white/60 shadow-none'
-            : 'bg-white shadow-xs ring-1 ring-[#1e68eb]/15'
-        }`}
-        style={{
-          width: `calc((100% - 8px) / ${options.length})`,
-          transform: `translateX(${activeIndex * 100}%)`,
-        }}
-      />
-
-      {options.map((opt) => {
-        const isActive = opt.value === value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            disabled={disabled}
-            onClick={() => onChange(opt.value)}
-            className={`relative z-10 py-2.5 px-2 rounded-lg text-[13.5px] font-medium transition-colors duration-200 ${
-              disabled
-                ? 'text-[#a39e95] cursor-not-allowed'
-                : isActive
-                  ? 'text-[#1e68eb] cursor-pointer'
-                  : 'text-[#6b665e] hover:text-[#22201d] cursor-pointer'
-            }`}
-          >
-            {opt.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-};
-
-const ToggleSwitch = ({ enabled, disabled = false, onToggle, label }) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={enabled}
-    aria-label={label}
-    disabled={disabled}
-    onClick={onToggle}
-    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-300 ease-out ${
-      disabled
-        ? 'bg-[#e6e2da] cursor-not-allowed'
-        : enabled
-          ? 'bg-[#1e68eb] cursor-pointer'
-          : 'bg-[#d8d3c9] hover:bg-[#cbc5ba] cursor-pointer'
-    }`}
-  >
-    <span
-      aria-hidden="true"
-      className={`inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        enabled && !disabled ? 'translate-x-5' : 'translate-x-0'
+      className={`w-full bg-white rounded-2xl p-4 sm:p-6 border border-black/[0.06] shadow-xs transition-all duration-300 ${
+        dim ? 'opacity-55' : 'opacity-100 hover:border-black/[0.12]'
       }`}
-    />
-  </button>
+    >
+      {children}
+    </div>
+  </div>
 );
 
 const HowItWorks = () => {
@@ -266,8 +207,35 @@ const HowItWorks = () => {
   const [maxReq, setMaxReq] = useState(300);
   const [copied, setCopied] = useState(false);
 
+  const stackBuilderRef = useRef(null);
   const scrollTrackRef = useRef(null);
   const mobileStepRefs = useRef([]);
+
+  useEffect(() => {
+    const el = stackBuilderRef.current;
+    if (!el) return;
+
+    if (
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      el.classList.add('is-visible');
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          el.classList.add('is-visible');
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05, rootMargin: '0px 0px -20px 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let frameId = null;
@@ -390,41 +358,65 @@ const HowItWorks = () => {
     db === 'mongodb' ? 'MongoDB' : db === 'neon' ? 'Neon PG' : 'Supabase';
 
   return (
-    <section className="w-full pt-24 pb-24 md:pt-32 md:pb-32 px-6 bg-white">
+    <section className="w-full py-16 sm:py-24 md:py-32 px-4 sm:px-6 bg-white">
       <div className="max-w-[1080px] mx-auto">
         {/* Interactive CLI command builder — placed first */}
         <div
+          ref={stackBuilderRef}
           id="stack-builder"
-          className="scroll-mt-24 rounded-3xl border border-black/[0.06] bg-[#f4f2ee] p-7 sm:p-10 md:p-11 mb-28 md:mb-36"
+          className="reveal-section reveal-card scroll-mt-24 rounded-3xl border border-black/[0.06] bg-[#f4f2ee] p-4 sm:p-10 md:p-11 mb-20 md:mb-36"
+          style={{ '--reveal-delay': '0ms' }}
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-9">
-            <div>
-              <h3 className="text-[26px] sm:text-[30px] leading-[1.2] font-normal tracking-[-0.02em] text-[#22201d]">
+          <MobileStackBuilder
+            lang={lang}
+            setLang={setLang}
+            db={db}
+            setDb={setDb}
+            dbLabel={dbLabel}
+            auth={auth}
+            setAuth={setAuth}
+            rateLimit={rateLimit}
+            setRateLimit={setRateLimit}
+            authMax={authMax}
+            setAuthMax={setAuthMax}
+            maxReq={maxReq}
+            setMaxReq={setMaxReq}
+            tokens={tokens}
+            copied={copied}
+            onCopy={handleCopy}
+          />
+
+          <div className="hidden md:block">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 sm:gap-6 mb-7 sm:mb-9">
+            <div className="reveal-up" style={{ '--reveal-delay': '90ms' }}>
+              <h3 className="text-[24px] sm:text-[30px] leading-[1.2] font-normal tracking-[-0.02em] text-[#22201d]">
                 Build your{' '}
                 <span className="font-pixel">CLI command</span>
               </h3>
-              <p className="mt-2.5 text-[15px] text-[#6b665e] leading-relaxed">
+              <p className="mt-2 sm:mt-2.5 text-[14.5px] sm:text-[15px] text-[#6b665e] leading-relaxed">
                 Toggle your stack options to assemble a ready-to-run command.
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleCopy}
-              className="inline-flex items-center justify-center gap-2 bg-[#1e68eb] hover:bg-[#1a5cd3] text-white text-[14px] font-medium px-5 py-3 rounded-xl shadow-xs transition-all duration-200 active:scale-[0.97] self-start cursor-pointer"
-            >
-              {copied ? (
-                <Check size={16} className="animate-flag-pop" />
-              ) : (
-                <Copy size={15} />
-              )}
-              <span>{copied ? 'Copied' : 'Copy Command'}</span>
-            </button>
+            <div className="reveal-up w-full sm:w-auto self-start" style={{ '--reveal-delay': '140ms' }}>
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gray-900 hover:bg-black text-white text-[14px] font-medium px-5 py-3 rounded-xl shadow-xs transition-all duration-200 active:scale-[0.97] cursor-pointer"
+              >
+                {copied ? (
+                  <Check size={16} className="animate-flag-pop" />
+                ) : (
+                  <Copy size={15} />
+                )}
+                <span>{copied ? 'Copied' : 'Copy Command'}</span>
+              </button>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-7">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-5 sm:mb-7">
             {/* Language card */}
-            <div className="bg-white rounded-2xl p-6 border border-black/[0.06] shadow-xs transition-all duration-300 hover:border-black/[0.12]">
+            <BuilderCard delay="170ms">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2 text-[#22201d]">
                   <Code2 size={15} className="text-[#6b665e]" />
@@ -446,10 +438,10 @@ const HowItWorks = () => {
                   { value: 'js', label: 'JavaScript' },
                 ]}
               />
-            </div>
+            </BuilderCard>
 
             {/* Database card */}
-            <div className="bg-white rounded-2xl p-6 border border-black/[0.06] shadow-xs transition-all duration-300 hover:border-black/[0.12]">
+            <BuilderCard delay="225ms">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2 text-[#22201d]">
                   <Database size={15} className="text-[#6b665e]" />
@@ -472,10 +464,10 @@ const HowItWorks = () => {
                   { value: 'supabase', label: 'Supabase' },
                 ]}
               />
-            </div>
+            </BuilderCard>
 
             {/* Auth & Rate Limit card */}
-            <div className="bg-white rounded-2xl p-6 border border-black/[0.06] shadow-xs transition-all duration-300 hover:border-black/[0.12]">
+            <BuilderCard delay="280ms">
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2 text-[#22201d]">
                   <ShieldCheck size={15} className="text-[#6b665e]" />
@@ -519,16 +511,10 @@ const HowItWorks = () => {
                   />
                 </div>
               </div>
-            </div>
+            </BuilderCard>
 
             {/* Max Requests card */}
-            <div
-              className={`bg-white rounded-2xl p-6 border border-black/[0.06] shadow-xs transition-all duration-300 ${
-                !auth || !rateLimit
-                  ? 'opacity-55'
-                  : 'opacity-100 hover:border-black/[0.12]'
-              }`}
-            >
+            <BuilderCard delay="335ms" dim={!auth || !rateLimit}>
               <div className="flex items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2 text-[#22201d]">
                   <Gauge size={15} className="text-[#6b665e]" />
@@ -544,8 +530,8 @@ const HowItWorks = () => {
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="w-[38%]">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-2">
+                <div className="w-full sm:w-[38%]">
                   <SegmentedSlider
                     value={authMax}
                     onChange={setAuthMax}
@@ -556,7 +542,7 @@ const HowItWorks = () => {
                     ]}
                   />
                 </div>
-                <span className="text-[#b6b0a6] text-xs select-none">/</span>
+                <span className="hidden sm:inline text-[#b6b0a6] text-xs select-none">/</span>
                 <div className="flex-1">
                   <SegmentedSlider
                     value={maxReq}
@@ -570,11 +556,14 @@ const HowItWorks = () => {
                   />
                 </div>
               </div>
-            </div>
+            </BuilderCard>
           </div>
 
           {/* Light Dashboard CLI Window */}
-          <div className="rounded-2xl bg-white border border-black/[0.08] p-5 sm:p-6 shadow-xs">
+          <div
+            className="reveal-up rounded-2xl bg-white border border-black/[0.08] p-4 sm:p-6 shadow-xs"
+            style={{ '--reveal-delay': '390ms' }}
+          >
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-black/[0.06]">
               <div className="flex items-center gap-3">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -596,7 +585,7 @@ const HowItWorks = () => {
               >
                 {copied ? (
                   <>
-                    <Check size={11} className="text-[#1e68eb]" />
+                    <Check size={11} className="text-gray-900" />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -608,15 +597,15 @@ const HowItWorks = () => {
               </button>
             </div>
 
-            <div className="rounded-xl bg-[#faf9f6] border border-black/[0.06] px-5 py-4 font-code text-[13px] sm:text-[14px] overflow-x-auto">
+            <div className="rounded-xl bg-[#faf9f6] border border-black/[0.06] px-4 py-3.5 sm:px-5 sm:py-4 font-code text-[12.5px] sm:text-[14px] overflow-x-auto">
               <div className="flex items-center flex-wrap gap-x-2 gap-y-1.5 leading-relaxed">
-                <span className="text-[#1e68eb] font-semibold select-none">$</span>
+                <span className="text-gray-900 font-semibold select-none">$</span>
                 {tokens.map((token, idx) => {
                   const colorClass =
                     token.kind === 'brand'
                       ? 'text-[#22201d] font-semibold'
                       : token.kind === 'flag'
-                        ? 'text-[#1e68eb]'
+                        ? 'text-gray-900 font-medium'
                         : token.kind === 'value'
                           ? 'text-[#22201d] font-medium'
                           : token.kind === 'muted'
@@ -634,7 +623,7 @@ const HowItWorks = () => {
                 })}
                 <span
                   aria-hidden="true"
-                  className="inline-block w-2 h-4 bg-[#1e68eb] rounded-[1px] animate-cursor-blink ml-0.5 align-middle"
+                  className="inline-block w-2 h-4 bg-gray-900 rounded-[1px] animate-cursor-blink ml-0.5 align-middle"
                 />
               </div>
             </div>
@@ -671,6 +660,7 @@ const HowItWorks = () => {
                 </span>
               </div>
             </div>
+          </div>
           </div>
         </div>
 
@@ -776,19 +766,19 @@ const HowItWorks = () => {
 
           {/* Mobile header + scroll/tap accordion fallback */}
           <div className="md:hidden">
-            <div className="text-center max-w-2xl mx-auto mb-14">
-              <h2 className="text-[36px] sm:text-[46px] leading-[1.14] font-normal tracking-[-0.025em] text-[#22201d]">
+            <div className="text-center max-w-2xl mx-auto mb-10">
+              <h2 className="text-[30px] sm:text-[46px] leading-[1.14] font-normal tracking-[-0.025em] text-[#22201d]">
                 Scaffold backends,
                 <br />
                 <span className="font-pixel">without the setup</span>
               </h2>
-              <p className="mt-5 text-[16px] text-[#6b665e] leading-[1.7]">
+              <p className="mt-4 text-[15px] text-[#6b665e] leading-[1.68]">
                 Run one CLI command, pick your language and database, and generate
                 clean Express 5 modules tailored to your options.
               </p>
             </div>
 
-            <div className="flex flex-col gap-3.5">
+            <div className="flex flex-col gap-3">
               {accordionSteps.map((step, index) => {
                 const isActive = activeStep === index;
                 return (
@@ -803,22 +793,22 @@ const HowItWorks = () => {
                     <button
                       type="button"
                       onClick={() => setActiveStep(index)}
-                      className="w-full px-6 py-5 flex items-center justify-between gap-4 text-left cursor-pointer bg-transparent border-0"
+                      className="w-full px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 text-left cursor-pointer bg-transparent border-0"
                     >
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center gap-3">
                         <span className="text-xs font-code text-[#8b867d]">
                           {step.id}
                         </span>
-                        <span className="text-[17px] font-medium text-[#22201d]">
+                        <span className="text-[16px] sm:text-[17px] font-medium text-[#22201d]">
                           {step.title}
                         </span>
                       </div>
-                      <span className="text-xs font-code text-[#6b665e]">
+                      <span className="text-xs font-code text-[#6b665e] shrink-0">
                         {isActive ? 'Open' : 'View'}
                       </span>
                     </button>
                     {isActive && (
-                      <div className="px-6 pb-6 space-y-5 animate-flag-pop">
+                      <div className="px-4 pb-5 sm:px-6 sm:pb-6 space-y-4 animate-flag-pop">
                         <p className="text-[14px] text-[#6b665e] leading-relaxed">
                           {step.description}
                         </p>

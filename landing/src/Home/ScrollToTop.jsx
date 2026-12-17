@@ -21,7 +21,7 @@ const ScrollToTop = () => {
       onClick={handleClick}
       aria-label="Scroll to top"
       title="Back to top"
-      className={`fixed bottom-6 right-6 z-40 w-10 h-10 rounded-xl bg-white/85 hover:bg-white backdrop-blur-md border border-black/[0.08] shadow-[0_8px_24px_rgba(0,0,0,0.08)] text-[#22201d] hover:text-[#1e68eb] flex items-center justify-center transition-all duration-300 ease-out active:scale-95 cursor-pointer ${
+      className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-10 h-10 rounded-xl bg-white/85 hover:bg-white backdrop-blur-md border border-black/[0.08] shadow-[0_8px_24px_rgba(0,0,0,0.08)] text-[#22201d] hover:text-black flex items-center justify-center transition-all duration-300 ease-out active:scale-95 cursor-pointer ${
         visible
           ? 'opacity-100 translate-y-0'
           : 'opacity-0 translate-y-3 pointer-events-none'

@@ -35,17 +35,12 @@ const Home = () => {
   return (
     <section
       id="home"
-      className="relative w-full pt-36 sm:pt-40 md:pt-[clamp(9.5rem,16vh,13rem)] pb-0 overflow-hidden bg-[#e4ddd3]"
-      style={{
-        backgroundImage: "url('/hero-bg.jpg')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center top',
-      }}
+      className="hero-sky-bg relative w-full pt-28 sm:pt-36 md:pt-[clamp(9.5rem,16vh,13rem)] pb-0 overflow-hidden"
     >
-      <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 text-center">
         <h1
           style={{ animationDelay: '80ms' }}
-          className="animate-hero-rise text-[44px] sm:text-[58px] lg:text-[66px] xl:text-[72px] 2xl:text-[80px] leading-[1.12] tracking-[-0.03em] font-normal text-[#2c2a27]"
+          className="animate-hero-rise text-[36px] sm:text-[58px] lg:text-[66px] xl:text-[72px] 2xl:text-[80px] leading-[1.12] tracking-[-0.03em] font-normal text-[#2c2a27]"
         >
           Ship better APIs,
           <br />
@@ -57,7 +52,7 @@ const Home = () => {
 
         <p
           style={{ animationDelay: '180ms' }}
-          className="animate-hero-rise mt-7 text-[16px] sm:text-[18px] text-[#5e584f] max-w-[600px] mx-auto leading-[1.7] font-normal"
+          className="animate-hero-rise mt-5 sm:mt-7 text-[15.5px] sm:text-[18px] text-[#5e584f] max-w-[600px] mx-auto leading-[1.68] sm:leading-[1.7] font-normal"
         >
           <span className="font-medium text-[#2c2a27]">apiroot</span> scaffolds
           Express 5 backends with JS or TS, MongoDB or PostgreSQL, optional JWT
@@ -66,12 +61,12 @@ const Home = () => {
 
         <div
           style={{ animationDelay: '280ms' }}
-          className="animate-hero-rise mt-10 flex flex-wrap items-center justify-center gap-4"
+          className="animate-hero-rise mt-8 sm:mt-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4"
         >
           <button
             type="button"
             onClick={handleCopyCommand}
-            className="bg-[#1e68eb] hover:bg-[#1a5cd3] text-white text-[15px] font-medium px-6 py-3 rounded-lg shadow-sm transition-colors inline-flex items-center gap-2 cursor-pointer"
+            className="w-full sm:w-auto justify-center bg-gray-900 hover:bg-black text-white text-[14.5px] sm:text-[15px] font-medium px-6 py-3 rounded-lg shadow-sm transition-colors inline-flex items-center gap-2 cursor-pointer"
           >
             {copied ? (
               <>
@@ -90,7 +85,7 @@ const Home = () => {
             href="https://github.com/Pray45/apiroot"
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-white hover:bg-gray-50 text-[#1f1f1f] text-[15px] font-medium px-6 py-3 rounded-lg border border-black/10 shadow-sm transition-colors"
+            className="w-full sm:w-auto text-center bg-white hover:bg-gray-50 text-[#1f1f1f] text-[14.5px] sm:text-[15px] font-medium px-6 py-3 rounded-lg border border-black/10 shadow-sm transition-colors"
           >
             View on GitHub
           </a>
@@ -98,7 +93,7 @@ const Home = () => {
 
         <div
           style={{ animationDelay: '360ms' }}
-          className="animate-hero-panel relative max-w-[1080px] xl:max-w-[860px] 2xl:max-w-[1080px] mx-auto mt-14 md:mt-[clamp(2.5rem,5.5vh,5rem)]"
+          className="animate-hero-panel relative max-w-[1080px] xl:max-w-[860px] 2xl:max-w-[1080px] mx-auto mt-10 sm:mt-14 md:mt-[clamp(2.5rem,5.5vh,5rem)]"
         >
           {/* Left handwritten annotation */}
           <div
@@ -169,11 +164,12 @@ const Home = () => {
           </div>
 
           {/* Frosted bezel frame matching reference showcase border */}
-          <div className="w-full p-2.5 sm:p-3 rounded-t-[26px] bg-white/60 backdrop-blur-sm border border-b-0 border-black/[0.08] shadow-[0_-4px_50px_-12px_rgba(30,24,16,0.18)]">
-            <div className="w-full rounded-t-[16px] overflow-hidden border border-b-0 border-black/[0.07] bg-white">
+          <div className="w-full p-1.5 sm:p-3 rounded-t-[20px] sm:rounded-t-[26px] bg-white/60 backdrop-blur-sm border border-b-0 border-black/[0.08] shadow-[0_-4px_50px_-12px_rgba(30,24,16,0.18)]">
+            <div className="w-full rounded-t-[13px] sm:rounded-t-[16px] overflow-hidden border border-b-0 border-black/[0.07] bg-white">
               <video
                 ref={videoRef}
                 src="/panel-demo.mp4"
+                aria-label="Interactive apiroot CLI demo preview"
                 autoPlay
                 loop
                 muted
@@ -187,7 +183,7 @@ const Home = () => {
       </div>
 
       {/* Soft white bottom fade matching reference image */}
-      <div className="pointer-events-none relative z-20 -mt-44 h-48 w-full bg-gradient-to-b from-transparent via-white/90 to-white" />
+      <div className="pointer-events-none relative z-20 -mt-12 h-16 sm:-mt-28 sm:h-32 md:-mt-44 md:h-48 w-full bg-gradient-to-b from-transparent via-white/90 to-white" />
     </section>
   );
 };

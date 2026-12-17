@@ -176,9 +176,9 @@ const StackTrack = ({ hidden = false }) => (
 
 const StackStrip = () => {
   return (
-    <section className="w-full bg-white pt-32 pb-28 md:pt-44 md:pb-36 px-6">
+    <section className="w-full bg-white pt-16 pb-16 sm:pt-24 sm:pb-20 md:pt-40 md:pb-36 px-4 sm:px-6">
       <div className="max-w-[1380px] mx-auto text-center">
-        <p className="text-[13px] text-[#7b766e] tracking-wide mb-11">
+        <p className="text-[12.5px] sm:text-[13px] text-[#7b766e] tracking-wide mb-8 sm:mb-11">
           Built with production stacks
         </p>
 
